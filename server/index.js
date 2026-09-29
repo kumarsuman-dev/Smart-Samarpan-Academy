@@ -150,14 +150,22 @@ const app = express();
       For each formula, provide the formula itself and a very brief description of what it represents or is used for.
       Organize the formulas logically (e.g., by sub-topic if applicable).
       Format the output as a JSON object with a single key "formulas" which is an array of objects.
-      Each formula object should have "name" (e.g., "Quadratic Formula"), "formula" (the actual formula, ideally in LaTeX format if possible, otherwise plain text), and "description".
-      Example JSON format for one formula:
+      Each formula object should have:
+      - "name": The formula title (e.g. "Quadratic Formula", "Cauchy-Schwarz Inequality").
+      - "formula": Pure, valid LaTeX mathematical expression WITHOUT surrounding dollar signs ($ or $$).
+        CRITICAL LATEX RULES:
+        * Do NOT use double subscripts like a_n_b_n. Always separate multiplied indexed terms with a space or cdot (e.g. "a_n b_n" or "a_n \\cdot b_n").
+        * Always enclose multi-character subscripts or superscripts in braces (e.g. "a_{1}^2", "x_{n+1}", "b_{n}").
+        * Use standard LaTeX commands like "\\dots", "\\ge", "\\le", "\\sum", "\\frac".
+      - "description": Brief 1-2 sentence explanation of its use and significance.
+
+      Example JSON format:
       {
         "formulas": [
           {
-            "name": "Pythagorean Theorem",
-            "formula": "a^2 + b^2 = c^2",
-            "description": "Relates the sides of a right-angled triangle."
+            "name": "Cauchy-Schwarz Inequality (Algebraic Form)",
+            "formula": "(a_1^2 + a_2^2 + \\dots + a_n^2)(b_1^2 + b_2^2 + \\dots + b_n^2) \\ge (a_1b_1 + a_2b_2 + \\dots + a_n b_n)^2",
+            "description": "Relates the inner product of vectors to their norms, useful for establishing bounds and solving inequalities."
           }
         ]
       }
@@ -186,7 +194,17 @@ const app = express();
           try {
             const cleanedJsonString = formulasJsonString.replace(/```json\n|```/g, '').trim();
             const formulas = JSON.parse(cleanedJsonString);
-            res.status(200).json({ success: true, formulas: formulas.formulas });
+            const sanitizedFormulas = (formulas.formulas || []).map(item => ({
+              ...item,
+              formula: (item.formula || "")
+                .replace(/^```(?:latex|math)?\s*/i, '').replace(/\s*```$/, '')
+                .replace(/^\$\$([\s\S]*)\$\$$/, '$1')
+                .replace(/^\$([\s\S]*)\$$/, '$1')
+                .replace(/([a-zA-Z])_([a-zA-Z0-9]+)_([a-zA-Z])_([a-zA-Z0-9]+)/g, '$1_{$2} $3_{$4}')
+                .replace(/_([a-zA-Z0-9]+)_([a-zA-Z0-9]+)/g, '_{$1, $2}')
+                .trim()
+            }));
+            res.status(200).json({ success: true, formulas: sanitizedFormulas });
           } catch (parseError) {
             console.error("Failed to parse AI response as JSON for formulas:", parseError);
             console.error("Raw AI response for formulas:", formulasJsonString);
