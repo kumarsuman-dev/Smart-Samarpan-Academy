@@ -6,6 +6,7 @@ import sendMail, { sendForgotMail } from "../middlewares/sendMail.js";
 import TryCatch from "../middlewares/TryCatch.js";
 import fetch from "node-fetch";
 import { OAuth2Client } from 'google-auth-library'; // NEW: Import OAuth2Client
+import { callGeminiAPI } from "../utils/gemini.js";
 
 // Initialize Google OAuth client
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -190,20 +191,19 @@ export const getPerformanceAnalysis = TryCatch(async (req, res) => {
   const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
   const payload = { contents: chatHistory };
   const apiKey = process.env.GEMINI_API_KEY || "";
-  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`;
+  if (!apiKey) {
+    return res.status(500).json({ success: false, message: "AI service not configured. Please set GEMINI_API_KEY on the server." });
+  }
 
   try {
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      return res.status(500).json({ success: false, message: "Failed to get analysis from AI model." });
+    const { success, result, status, message, details } = await callGeminiAPI(payload, apiKey);
+    if (!success) {
+      return res.status(status || 500).json({
+        success: false,
+        message: message || "Failed to get analysis from AI model.",
+        details,
+      });
     }
-
-    const result = await response.json();
 
     if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
       const analysisJsonString = result.candidates[0].content.parts[0].text;

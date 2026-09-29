@@ -10,6 +10,7 @@ import { User } from "./models/User.js";
 import userRoutes from "./routes/user.js";
 import courseRoutes from "./routes/course.js";
 import adminRoutes from "./routes/admin.js";
+import { callGeminiAPI } from "./utils/gemini.js";
 
 dotenv.config();
 
@@ -96,32 +97,16 @@ const app = express();
       if (!apiKey) {
         return res.status(500).json({ success: false, message: "AI service not configured. Please set GEMINI_API_KEY on the server." });
       }
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`;
+
       try {
-        const response = await fetchWithRetry(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (response.status === 429) {
-          const errorData = await response.json().catch(() => null);
-          console.error("Gemini API Rate Limit Response:", errorData);
-          return res.status(429).json({
+        const { success, result, status, message, details } = await callGeminiAPI(payload, apiKey);
+        if (!success) {
+          return res.status(status || 500).json({
             success: false,
-            message: "AI rate limit exceeded. Please wait a few minutes and try again.",
-            details: errorData,
+            message: message || "Failed to generate quiz from AI model.",
+            details,
           });
         }
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => null);
-          console.error("Gemini API Error Response:", errorData);
-          return res.status(response.status).json({
-            success: false,
-            message: "Failed to generate quiz from AI model.",
-            details: errorData,
-          });
-        }
-        const result = await response.json();
         if (result.candidates && result.candidates.length > 0 &&
             result.candidates[0].content && result.candidates[0].content.parts &&
             result.candidates[0].content.parts.length > 0) {
@@ -184,32 +169,16 @@ const app = express();
       if (!apiKey) {
         return res.status(500).json({ success: false, message: "AI service not configured. Please set GEMINI_API_KEY on the server." });
       }
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`;
+
       try {
-        const response = await fetchWithRetry(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (response.status === 429) {
-          const errorData = await response.json().catch(() => null);
-          console.error("Gemini API Rate Limit Response for Formula Generation:", errorData);
-          return res.status(429).json({
+        const { success, result, status, message, details } = await callGeminiAPI(payload, apiKey);
+        if (!success) {
+          return res.status(status || 500).json({
             success: false,
-            message: "AI rate limit exceeded. Please wait a few minutes and try again.",
-            details: errorData,
+            message: message || "Failed to generate formulas from AI model.",
+            details,
           });
         }
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => null);
-          console.error("Gemini API Error Response for Formula Generation:", errorData);
-          return res.status(response.status).json({
-            success: false,
-            message: "Failed to generate formulas from AI model.",
-            details: errorData,
-          });
-        }
-        const result = await response.json();
         if (result.candidates && result.candidates.length > 0 &&
             result.candidates[0].content && result.candidates[0].content.parts &&
             result.candidates[0].content.parts.length > 0) {
