@@ -78,11 +78,9 @@ const TitleCard = ({ course, theme, className, style }) => (
 
 /* ── Main CourseThumbnail Component ─────────────────────────── */
 const CourseThumbnail = ({ course, className = "", style = {} }) => {
-  if (!course) return null;
-
-  const uploadedUrl = buildImageUrl(course.image);
-  const fallbackAsset = getLocalClassImage(course.category, course.title);
-  const theme = getCategoryTheme(course.category, course.title);
+  const uploadedUrl = course ? buildImageUrl(course.image) : null;
+  const fallbackAsset = course ? getLocalClassImage(course.category, course.title) : null;
+  const theme = course ? getCategoryTheme(course.category, course.title) : null;
 
   // Status state: 0 = try uploadedUrl, 1 = try fallbackAsset, 2 = show TitleCard
   const [stage, setStage] = useState(uploadedUrl ? 0 : 1);
@@ -91,7 +89,9 @@ const CourseThumbnail = ({ course, className = "", style = {} }) => {
   useEffect(() => {
     setStage(uploadedUrl ? 0 : 1);
     setImgLoaded(false);
-  }, [course?.image, course?._id]);
+  }, [uploadedUrl, course?.image, course?._id]);
+
+  if (!course) return null;
 
   const handleError = () => {
     if (stage === 0) {

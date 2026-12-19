@@ -10,26 +10,14 @@ import { UserData } from "../../context/UserContext";
 const AdminDashboard = ({ user }) => {
   const navigate = useNavigate();
   const { userLoading } = UserData();
+  const [stats, setStats] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (user && user.role !== "admin") {
       navigate("/");
     }
   }, [user, navigate]);
-
-  if (user && user.role !== "admin") {
-    return (
-      <Layout>
-        <div style={{ textAlign: 'center', marginTop: '100px' }}>
-          <h2 className="adm-page-title">Access Denied</h2>
-          <p style={{ color: '#9b93b8' }}>You do not have admin privileges to view this dashboard.</p>
-        </div>
-      </Layout>
-    );
-  }
-
-  const [stats, setStats] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   async function fetchStats() {
     try {
@@ -49,6 +37,17 @@ const AdminDashboard = ({ user }) => {
   useEffect(() => {
     fetchStats();
   }, []);
+
+  if (user && user.role !== "admin") {
+    return (
+      <Layout>
+        <div style={{ textAlign: 'center', marginTop: '100px' }}>
+          <h2 className="adm-page-title">Access Denied</h2>
+          <p style={{ color: '#9b93b8' }}>You do not have admin privileges to view this dashboard.</p>
+        </div>
+      </Layout>
+    );
+  }
 
   if (loading || userLoading) {
     return <Loading />;

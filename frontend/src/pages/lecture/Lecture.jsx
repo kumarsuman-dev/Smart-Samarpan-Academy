@@ -22,6 +22,10 @@ const Lecture = ({ user }) => {
   const [videoUrl, setVideoUrl] = useState("");
   const [videoPrev, setVideoPrev] = useState("");
   const [btnLoading, setBtnLoading] = useState(false);
+  const [completed, setCompleted] = useState("");
+  const [completedLec, setCompletedLec] = useState("");
+  const [lectLength, setLectLength] = useState("");
+  const [progress, setProgress] = useState([]);
 
   const isYouTubeUrl = (url) => {
     if (!url) return false;
@@ -40,9 +44,6 @@ const Lecture = ({ user }) => {
     }
     return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
   };
-
-  if (user && user.role !== "admin" && !user.subscription.includes(params.id))
-    return navigate("/");
 
   async function fetchLectures() {
     try {
@@ -139,11 +140,6 @@ const Lecture = ({ user }) => {
     }
   };
 
-  const [completed, setCompleted] = useState("");
-  const [completedLec, setCompletedLec] = useState("");
-  const [lectLength, setLectLength] = useState("");
-  const [progress, setProgress] = useState([]);
-
   async function fetchProgress() {
     try {
       const { data } = await axios.get(
@@ -182,9 +178,13 @@ const Lecture = ({ user }) => {
   };
 
   useEffect(() => {
+    if (user && user.role !== "admin" && !user.subscription?.includes(params.id)) {
+      navigate("/");
+      return;
+    }
     fetchLectures();
     fetchProgress();
-  }, [params.id]);
+  }, [user, params.id, navigate]);
 
   return (
     <>

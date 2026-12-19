@@ -9,28 +9,16 @@ import { FaTrash, FaUserEdit } from "react-icons/fa";
 
 const AdminUsers = ({ user }) => {
   const navigate = useNavigate();
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
 
   useEffect(() => {
     if (user && user.role !== "admin") {
       navigate("/");
     }
   }, [user, navigate]);
-
-  if (user && user.role !== "admin") {
-    return (
-      <Layout>
-        <div style={{ textAlign: 'center', marginTop: '100px' }}>
-          <h2 className="adm-page-title">Access Denied</h2>
-          <p style={{ color: '#9b93b8' }}>You do not have admin privileges to manage users.</p>
-        </div>
-      </Layout>
-    );
-  }
-
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState("all");
 
   async function fetchUsers() {
     try {
@@ -50,6 +38,17 @@ const AdminUsers = ({ user }) => {
   useEffect(() => {
     fetchUsers();
   }, []);
+
+  if (user && user.role !== "admin") {
+    return (
+      <Layout>
+        <div style={{ textAlign: 'center', marginTop: '100px' }}>
+          <h2 className="adm-page-title">Access Denied</h2>
+          <p style={{ color: '#9b93b8' }}>You do not have admin privileges to manage users.</p>
+        </div>
+      </Layout>
+    );
+  }
 
   const updateRole = async (id) => {
     if (confirm("Are you sure you want to update this user's role?")) {

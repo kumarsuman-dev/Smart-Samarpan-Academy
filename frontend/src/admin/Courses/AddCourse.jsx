@@ -26,16 +26,6 @@ const AddCourse = ({ user }) => {
     }
   }, [user, navigate]);
 
-  if (user && user.role !== "admin") {
-    return (
-      <Layout>
-        <div style={{ textAlign: 'center', marginTop: '100px' }}>
-          <h2 className="text-2xl font-bold text-gray-800">Access Denied</h2>
-        </div>
-      </Layout>
-    );
-  }
-
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
@@ -46,6 +36,18 @@ const AddCourse = ({ user }) => {
   const [imagePrev, setImagePrev] = useState("");
   const [btnLoading, setBtnLoading] = useState(false);
 
+  const { fetchCourses } = CourseData();
+
+  if (user && user.role !== "admin") {
+    return (
+      <Layout>
+        <div style={{ textAlign: 'center', marginTop: '100px' }}>
+          <h2 className="text-2xl font-bold text-gray-800">Access Denied</h2>
+        </div>
+      </Layout>
+    );
+  }
+
   const changeImageHandler = (e) => {
     const file = e.target.files[0];
     const reader = new FileReader();
@@ -55,8 +57,6 @@ const AddCourse = ({ user }) => {
       setImage(file);
     };
   };
-
-  const { fetchCourses } = CourseData();
 
   const submitHandler = async (e) => {
     e.preventDefault();

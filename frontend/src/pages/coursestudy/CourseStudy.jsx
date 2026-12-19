@@ -11,12 +11,13 @@ const CourseStudy = ({ user }) => {
 
   const { fetchCourse, course, loading } = CourseData();
 
-  if (user && user.role !== "admin" && !user.subscription.includes(params.id))
-    return navigate("/");
-
   useEffect(() => {
-    fetchCourse(params.id);
-  }, [params.id]);
+    if (user && user.role !== "admin" && !user.subscription?.includes(params.id)) {
+      navigate("/");
+    } else {
+      fetchCourse(params.id);
+    }
+  }, [user, params.id, navigate, fetchCourse]);
 
   if (loading) {
     return <Loading />;

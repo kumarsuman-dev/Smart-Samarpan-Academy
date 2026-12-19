@@ -1,5 +1,5 @@
 import axios from "axios";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { server } from "../main";
 
 const CourseContext = createContext();
@@ -23,7 +23,7 @@ export const CourseContextProvider = ({ children }) => {
     }
   }
 
-  async function fetchCourse(id) {
+  const fetchCourse = useCallback(async (id) => {
     try {
       // You might want a separate loading state for single course fetch if needed
       const { data } = await axios.get(`${server}/api/course/${id}`);
@@ -32,7 +32,7 @@ export const CourseContextProvider = ({ children }) => {
       console.log("Error fetching single course:", error);
       setCourse({}); // Ensure course is empty on error
     }
-  }
+  }, []);
 
   async function fetchMyCourse() {
     try {
